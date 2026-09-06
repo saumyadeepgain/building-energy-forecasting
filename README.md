@@ -1,4 +1,4 @@
-# 🏢 Building Energy Data Analysis & Forecasting
+#  Building Energy Data Analysis & Forecasting
 
 ![Python](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python&logoColor=white)
 ![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Machine_Learning-orange?logo=scikit-learn&logoColor=white)
@@ -7,7 +7,7 @@
 
 A comprehensive data science and machine learning pipeline for analyzing, simulating, and forecasting building energy consumption. This project leverages physics-based building simulations, high-fidelity environmental sensors (CO2, Temperature, Humidity), and advanced ensemble machine learning techniques to accurately predict energy loads.
 
-## 🚀 Project Overview
+##  Project Overview
 
 Predicting building energy load is critical for optimizing HVAC operations, reducing carbon footprints, and lowering operational costs. This project demonstrates a complete, end-to-end workflow:
 1. **Data Acquisition & Simulation**: Handling real-world sensor datasets or falling back to a realistic physics-based building simulator with occupancy and thermodynamics.
@@ -15,7 +15,7 @@ Predicting building energy load is critical for optimizing HVAC operations, redu
 3. **Occupancy Clustering**: Utilizing Gaussian Mixture Models (GMM) on Indoor CO2 and environmental variables to infer and cluster building occupancy states.
 4. **Ensemble Forecasting**: Implementing a Stacking Regressor (XGBoost, Random Forest, HistGradientBoosting, ExtraTrees) with Bayesian Ridge meta-learning and exponential target transformations.
 
-## 📁 Repository Structure
+##  Repository Structure
 
 ```
 ├── README.md                                      <- Project documentation
@@ -29,14 +29,14 @@ Predicting building energy load is critical for optimizing HVAC operations, redu
 └── *.png                                          <- High-resolution plots & parity charts
 ```
 
-## 📈 Key Results
+##  Key Results
 
 The optimized Stacking Ensemble achieves highly accurate predictions by leveraging physics-informed features:
 - **R-Squared (R²)**: Consistently exceeds 96.0% accuracy on unseen test data.
 - **Robustness**: Advanced residual tracking and confidence interval generation using standard deviation bounded limits (±1.96σ).
 - **Interpretability**: XGBoost feature importance validates that Time-of-Day, Occupancy State, and Indoor CO2 are the most significant drivers of energy demand.
 
-## 🛠️ Usage
+##  Usage
 
 1. Clone the repository and install dependencies (`pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`, `xgboost`).
 2. Run `Building_Energy_Forecasting_Complete.ipynb` for the full end-to-end interactive experience.
