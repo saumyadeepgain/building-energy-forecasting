@@ -7,10 +7,11 @@ from sklearn.linear_model import BayesianRidge
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.mixture import GaussianMixture
 from sklearn.preprocessing import StandardScaler
-from xgboost import XGBRegressor
 
 def build_stacking_forecaster(random_state=42):
     """Builds a high-accuracy multi-model Stacking Regressor with log-target transformation."""
+    from xgboost import XGBRegressor
+
     base_estimators = [
         ('xgb', XGBRegressor(
             n_estimators=250, 

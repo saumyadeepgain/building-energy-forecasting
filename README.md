@@ -1,52 +1,60 @@
-#  Occupancy Pattern Detection & Building Energy Analysis
+# Building energy forecasting
 
-![Python](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python&logoColor=white)
-![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Machine_Learning-orange?logo=scikit-learn&logoColor=white)
-![XGBoost](https://img.shields.io/badge/XGBoost-Ensemble-red)
-![Jupyter](https://img.shields.io/badge/Jupyter-Notebooks-orange?logo=jupyter)
+**Can hourly sensor data improve the next electricity demand forecast?** This building science study compares three simple rules with two machine learning models. The load combines cooling, lighting and fans, computers, and plug loads.
 
-A comprehensive data science and machine learning pipeline for analyzing, simulating, and forecasting building energy consumption with a focus on occupancy dynamics. This project leverages physics-based building simulations, high-fidelity environmental sensors (CO2, Temperature, Humidity), and advanced ensemble machine learning techniques to understand how occupancy and indoor air quality drive energy use.
+[Run the backtest](#run-the-backtest) · [Forecasting code](src/backtest.py) · [Exploratory notebook](Building_Energy_Forecasting_Complete.ipynb)
 
-##  Project Objective
+![First week of simulated holdout demand in kW with one-hour-ahead gradient boosting forecasts](docs/week.svg)
 
-> **Objective:** Detect and characterize occupancy patterns in office spaces using indoor environmental sensor data (CO2, temperature, humidity), and analyze the relationship between occupancy-driven Indoor Air Quality (IAQ) and building energy consumption — with the goal of identifying opportunities for energy-efficient ventilation and HVAC scheduling without compromising air quality.
+## What the simulation shows
 
-##  Project Overview
+Reusing yesterday’s demand at the same hour gives the **lowest mean absolute error, 0.496 kW**. Reusing the last hour gives the lowest root mean squared error, which penalizes large misses more heavily. Neither trained model beats these simple rules on this split.
 
-Predicting building energy load is critical for optimizing HVAC operations, reducing carbon footprints, and lowering operational costs. This project demonstrates a complete, end-to-end workflow:
-1. **Data Acquisition & Simulation**: Handling real-world sensor datasets or falling back to a realistic physics-based building simulator with occupancy and thermodynamics.
-2. **Occupancy Pattern Detection**: Utilizing Gaussian Mixture Models (GMM) on Indoor CO2 and environmental variables to infer and cluster building occupancy states, visualizing daily and weekly patterns.
-3. **Data Cleaning & Feature Engineering**: Rolling window outlier rejection, deep temporal encoding (cyclical sine/cosine transforms), sensor lag extraction, and thermal momentum differentials.
-4. **Energy-IAQ Analysis**: Exploring the tradeoff between ventilation (energy consumption) and indoor air quality (CO2 levels) per occupancy state.
-5. **Ensemble Forecasting**: Implementing a Stacking Regressor (XGBoost, Random Forest, HistGradientBoosting, ExtraTrees) with Bayesian Ridge meta-learning and exponential target transformations.
+| Method | MAE (kW) ↓ | RMSE (kW) ↓ | R² ↑ |
+| --- | ---: | ---: | ---: |
+| Last hour | 0.513 | **0.934** | **0.186** |
+| Same hour yesterday | **0.496** | 0.952 | 0.153 |
+| Same hour last week | 0.613 | 1.167 | −0.271 |
+| Histogram gradient boosting | 0.970 | 1.371 | −0.756 |
+| Stacked ensemble | 0.671 | 1.013 | 0.042 |
 
-##  Repository Structure
+These are **simulated** results from 6,000 hourly intervals with seed 42. The holdout covers 20 July through 7 September 2023. A negative R² means greater squared error than predicting the holdout mean. That mean is a reference for scoring and is unknown at prediction time.
 
-```
-├── README.md                                      <- Project documentation
-├── .gitignore                                     <- Git ignore rules
-├── Building_Energy_Forecasting_Complete.ipynb     <- Final polished pipeline & visualizations
-├── building science [0-2].ipynb                   <- Early EDA and baseline models
-├── building science 3_improved.ipynb              <- Refined feature engineering workflow
-├── run_pipeline.py                                <- Modular script to execute data processing
-├── build_complete_notebook.py                     <- Utility for notebook generation
-├── src/                                           <- Core utility modules
-└── *.png                                          <- High-resolution plots & parity charts
+**Operational takeaway.** Start with the daily baseline for absolute error. Before using a model to schedule cooling, evaluate several seasons of metered demand, inspect peak-hour errors and validate indoor conditions independently. This experiment cannot estimate energy savings or establish actual room occupancy.
+
+## Run the backtest
+
+Use Python 3.11 or 3.12 in a fresh virtual environment. Run from the repository root without Excel files to reproduce the simulation.
+
+```bash
+python -m pip install -r requirements.txt
+python run_pipeline.py
+python -m unittest discover -s tests
 ```
 
-##  Key Results
+The script writes predictions, scores and a first-week chart to `results/`. To compare the slower ensemble on the same hours, run the following commands.
 
-I identified occupancy patterns and their impact on indoor air quality and energy consumption in office buildings, quantifying the energy-IAQ tradeoff for HVAC optimization:
-- **Occupancy-Driven Energy Variance**: Isolated and reported the specific percentage of energy variance driven directly by occupancy changes (independent of weather and time).
-- **IAQ and Energy Tradeoff**: Quantified the relationship between maintaining healthy CO2 levels (<800ppm) and the energy cost of ventilation, mapping periods of high energy use alongside poor IAQ to identify actionable HVAC schedule improvements.
-- **R-Squared (R²)**: Consistently exceeds 96.0% accuracy on unseen test data using physics-informed features.
-- **Robustness & Interpretability**: Validated against sensor noise injection and mapped via SHAP values, proving Time-of-Day, Occupancy State, and Indoor CO2 as key drivers.
+```bash
+python -m pip install "xgboost>=2.1"
+python run_pipeline.py --stack --out results/stack
+```
 
-##  Usage
+The example used Python 3.12, pandas 2.2.3, scikit-learn 1.8.0 and XGBoost 3.5.0. Package versions can affect scores.
 
-1. Clone the repository and install dependencies (`pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`, `xgboost`, `shap`).
-2. Run `Building_Energy_Forecasting_Complete.ipynb` for the full end-to-end interactive experience.
-3. Review the generated visualizations for occupancy pattern heatmaps, energy-IAQ tradeoff scatters, and full model parity.
+## What the model knows
 
----
+1. Reserve the last 20% of hours for evaluation. Fit the scaler, Gaussian mixture and regressor on earlier observations only.
+2. Predict each hour using calendar features, lagged demand and readings through the preceding hour. The first week supplies history for the weekly lag. Never include same-hour component loads.
+3. After each hour, use its observed readings for the next prediction. This is a rolling one-hour forecast with a fixed model. The chart shows 168 successive predictions.
+4. Treat clusters as sensor patterns. No measured occupancy labels enter this evaluation.
 
+## Use measured data
+
+Place both workbooks in the repository root. The [loader](src/data_processing.py) maps their columns and takes hourly means. Use matching local timestamps and continuous hourly coverage.
+
+| Workbook | Required fields |
+| --- | --- |
+| `DataBedroom + a6 (1).xlsx` | `DateTime` or separate `Date` and `Time`. Recognized readings include `Indoor_CO2`, `Indoor_Temp` and `Outdoor_Temp`. |
+| `ENERGYDATA.xlsx` | `Time Bucket (Asia/Calcutta)` or `DateTime`, with `Computer_kW`, `Light_Fan_kW`, `AC_kW` and `PlugLoad_kW` or their source aliases. |
+
+The backtest rejects missing hourly targets. Keep site data and generated forecasts local. The older notebooks and root PNGs document exploratory runs with different feature timing. Use the script above for the comparison in this table.

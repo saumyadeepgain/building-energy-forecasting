@@ -4,6 +4,8 @@ import numpy as np
 
 def load_or_generate_dataset(bed_path='DataBedroom + a6 (1).xlsx', ene_path='ENERGYDATA.xlsx', n_hours=6000):
     """Loads real Excel datasets if present; otherwise generates calibrated building science data."""
+    if os.path.exists(bed_path) != os.path.exists(ene_path):
+        raise FileNotFoundError("Supply both sensor and power workbooks, or neither for the simulation.")
     if os.path.exists(bed_path) and os.path.exists(ene_path):
         print(f"Loading real datasets from '{bed_path}' and '{ene_path}'...")
         bed = pd.read_excel(bed_path)
@@ -14,7 +16,7 @@ def load_or_generate_dataset(bed_path='DataBedroom + a6 (1).xlsx', ene_path='ENE
             bed.drop(columns=['Date', 'Time'], inplace=True)
         bed.sort_values('DateTime', inplace=True)
         bed.set_index('DateTime', inplace=True)
-        bed = bed.bfill().ffill()
+        bed = bed.ffill()
         
         if 'Time Bucket (Asia/Calcutta)' in ene.columns:
             ene['DateTime'] = pd.to_datetime(ene['Time Bucket (Asia/Calcutta)'])
@@ -28,13 +30,13 @@ def load_or_generate_dataset(bed_path='DataBedroom + a6 (1).xlsx', ene_path='ENE
             'Plug Load (kWatts)': 'PlugLoad_kW'
         }, inplace=True)
         
-        bed_h = bed.resample('h').mean()
-        ene_h = ene.resample('h').mean()
-        df = pd.merge(bed_h, ene_h, left_index=True, right_index=True, how='inner').interpolate('linear')
-        df['Total_Power'] = df[['Computer_kW', 'Light_Fan_kW', 'AC_kW', 'PlugLoad_kW']].sum(axis=1)
+        bed_h = bed.resample('h').mean(numeric_only=True)
+        ene_h = ene.resample('h').mean(numeric_only=True)
+        df = pd.merge(bed_h, ene_h, left_index=True, right_index=True, how='inner').asfreq('h')
+        df['Total_Power'] = df[['Computer_kW', 'Light_Fan_kW', 'AC_kW', 'PlugLoad_kW']].sum(axis=1, min_count=4)
         return df
     else:
-        print("Excel files not found in workspace. Initializing high-fidelity Building Science physics simulation...")
+        print("Using simulated hourly data (seed 42).")
         date_rng = pd.date_range(start='2023-01-01', periods=n_hours, freq='h')
         np.random.seed(42)
         
