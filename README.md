@@ -1,5 +1,9 @@
 # Building energy forecasting
 
+[Open Meterdesk](https://meterdesk-sgain.onrender.com/) · [Web calculations](meter/meter.js) · [Project portfolio](https://saumyadeep-gain.onrender.com/)
+
+Use Meterdesk to backtest the three simple rules on your own hourly meter export. Start with **Import meter CSV** to download the sample or choose your own file. The browser runs the calculation locally. Select a method, compare the errors and export a CSV sorted by the largest absolute misses. The Python workflow below also evaluates two trained models.
+
 **Can hourly sensor data improve the next electricity demand forecast?** This building science study compares three simple rules with two machine learning models. The load combines cooling, lighting and fans, computers, and plug loads.
 
 [Run the backtest](#run-the-backtest) · [Forecasting code](src/backtest.py) · [Exploratory notebook](Building_Energy_Forecasting_Complete.ipynb)
@@ -58,3 +62,11 @@ Place both workbooks in the repository root. The [loader](src/data_processing.py
 | `ENERGYDATA.xlsx` | `Time Bucket (Asia/Calcutta)` or `DateTime`, with `Computer_kW`, `Light_Fan_kW`, `AC_kW` and `PlugLoad_kW` or their source aliases. |
 
 The backtest rejects missing hourly targets. Keep site data and generated forecasts local. The older notebooks and root PNGs document exploratory runs with different feature timing. Use the script above for the comparison in this table.
+
+## Use an hourly meter export
+
+Supply 240 to 35,040 consecutive hourly average power readings with a header of `timestamp,kw`. Use a single fixed time offset, ascending whole hours and nonnegative values. Convert cumulative meter totals to hourly demand before export. A valid row looks like `2026-01-01 00:00,2.504`.
+
+The browser evaluates one hour ahead across the final 20% of readings. A positive error means actual demand was greater than predicted. Inspect timestamps with large misses alongside schedules and maintenance records. The next-hour value is a baseline estimate. The built-in sample is the Python simulation rounded to the nearest watt.
+
+Run `node --test tests/meter.test.js` to check the three published baseline errors, CSV validation and forecasting lags. Serve the app locally with `python -m http.server 8000 --directory meter --bind 127.0.0.1`.
