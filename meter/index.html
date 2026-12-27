@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Meterdesk · Hourly building demand</title>
+<meta name="description" content="Backtest three hour-ahead electricity forecasts on your own hourly building meter readings.">
+<link rel="stylesheet" href="meter.css"><script src="sample.js" defer></script><script src="meter.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<header><div><svg viewBox="0 0 40 40" width="36" aria-hidden="true"><rect width="40" height="40" rx="7" fill="#284cbf"/><path d="M5 22H12L17 11L23 29L28 16L31 22H36" fill="none" stroke="white" stroke-width="3"/></svg>Meterdesk</div><a href="https://saumyadeep-gain.onrender.com/">Saumyadeep Gain ↗</a></header>
+<main>
+<div class="row"><div><div class="tag" id="tag">Simulated building</div><h1>Hourly demand</h1></div>
+<div class="buttons"><button id="upload">Import meter CSV</button><button class="primary" id="export">Export errors ↓</button></div></div>
+<p id="summary"></p><noscript>Enable JavaScript to run the analysis.</noscript>
+<article>
+<div class="row"><h2>Observed and forecast power</h2>
+<select id="model" aria-label="Forecast method"><option value="1">Last hour</option><option value="24" selected>Same hour yesterday</option><option value="168">Same hour last week</option></select></div>
+<div class="kpis" id="metrics" aria-live="polite"></div>
+<div id="plot" role="img" aria-label="Power in kilowatts over the selected evaluation window"></div>
+<div class="row"><div class="legend"><span>Observed</span><span>Forecast</span></div><label>Window <select id="window"></select></label></div>
+</article>
+<div class="panels">
+<section><h2>Compare methods</h2><p>Lower errors are better. RMSE gives extra weight to large misses.</p>
+<table><thead><tr><th>Forecast</th><th>MAE · kW</th><th>RMSE · kW</th></tr></thead><tbody id="scores"></tbody></table><p id="choice"></p></section>
+<section><h2>Hours to investigate</h2><p>The five largest misses across the full evaluation period.</p>
+<table><thead><tr><th>Hour</th><th>Actual · kW</th><th>Error · kW</th></tr></thead><tbody id="misses"></tbody></table></section>
+</div>
+<details><summary>How the backtest works</summary><p>For each hour in the last 20% of readings, predict the demand using the measurement from 1, 24 or 168 hours earlier. New readings become available as time passes. A positive error means actual demand exceeded the forecast. The chart window changes the plot only.</p>
+<p>The next hour is a single baseline projection after the last recorded hour. Selection on past errors can overstate future performance. Check meter quality, holidays, occupancy schedules and weather before attributing unusual readings to equipment. The tool does not operate building controls.</p>
+<p>The bundled sample reproduces the Python project's seed 42 simulation, rounded to the nearest watt. <a href="https://github.com/saumyadeepgain/building-energy-forecasting">See the models and tests ↗</a></p></details>
+</main>
+<footer>Calculations stay in this tab. Refresh to clear your readings.</footer>
+<dialog id="import"><div class="row"><h2>Use your meter</h2><button id="close">Close</button></div>
+<p>Export two columns with the header <code>timestamp,kw</code>. Use consecutive hourly averages in kW with dates like 2026-01-01 00:00. Keep all times in a single fixed offset. Convert cumulative energy readings to interval demand first.</p>
+<p>Include 240 to 35,040 readings from one building. Omit identifying details. Maximum 2 MB.</p>
+<button id="example">Download sample CSV ↓</button><label>Choose CSV<input id="file" type="file" accept=".csv,text/csv"></label>
+<p id="error" role="alert"></p><button id="reset">Restore simulation</button></dialog>
+</body></html>
