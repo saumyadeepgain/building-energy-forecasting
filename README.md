@@ -10,6 +10,31 @@ Use Meterdesk to backtest the three simple rules on your own hourly meter export
 
 ![First week of simulated holdout demand in kW with one-hour-ahead gradient boosting forecasts](docs/week.svg)
 
+## Monitoring hourly demand across 40 real buildings
+
+[Reproduce the benchmark](benchmark/genome.py) · [Inspect all 40 meters](benchmark/meter_summary.csv)
+
+How much does a single pooled model improve on the best simple rule? On **64,091 matched test hours**, gradient boosting reduced mean absolute error by **43.5%** relative to the previous hour. The last hour still won at Office Jerry and Office Jett. Review them before choosing a default for all buildings.
+
+| Forecast | Mean absolute error |
+| --- | ---: |
+| Previous hour | 1.6045 |
+| Yesterday at this hour | 3.1712 |
+| Last week at this hour | 2.4067 |
+| Gradient boosting | **0.9059** |
+
+The [Building Data Genome 1 dataset](https://github.com/buds-lab/the-building-data-genome-project) by Clayton Miller and Forrest Meggers supplies the first 40 electricity meters, December 2014 through November 2015 UTC. The calendar split reserves the final 20% of hours. All models see the same eligible rows. The previous 1, 24 and 168 hours must be observed. Each meter is normalised using its training mean. The forecaster uses those three lags, weekday and hour. The table pools absolute errors in original meter units across all eligible hours.
+
+For each building, the training period's 95th percentile defines peak demand. The model flagged 2,464 of 3,942 peaks with 736 false alarms. This is a retrospective forecast, with no measured effect on operating costs. Meter names and aggregate errors are published here. Source readings stay local.
+
+~~~sh
+python -m pip install -r requirements.txt
+python benchmark/genome.py --download
+python -m unittest discover -s benchmark -p 'test_*.py'
+~~~
+
+The first command for data acquisition streams the source CSV into a local subset. If you already have the subset, supply `--input path/to/energy40.csv`. The browser tool below uses a separate simulation and CSV imports.
+
 ## What the simulation shows
 
 Reusing yesterday’s demand at the same hour gives the **lowest mean absolute error, 0.496 kW**. Reusing the last hour gives the lowest root mean squared error, which penalizes large misses more heavily. Neither trained model beats these simple rules on this split.
