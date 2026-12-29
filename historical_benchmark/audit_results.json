@@ -1,0 +1,83 @@
+{
+  "holdout_rows": 64091,
+  "meter_series": 40,
+  "first_utc": "2015-09-19T00:00:00+00:00",
+  "last_utc": "2015-11-30T23:00:00+00:00",
+  "metrics": {
+    "previous": {
+      "mae": 1.604478785492503,
+      "rmse": 3.8905405237678035
+    },
+    "yesterday": {
+      "mae": 3.1712281237927322,
+      "rmse": 9.418765278708364
+    },
+    "weekly": {
+      "mae": 2.406662049866596,
+      "rmse": 7.366458353700453
+    },
+    "boost": {
+      "mae": 0.9059135255496092,
+      "rmse": 2.110919354806071
+    }
+  },
+  "mae_reduction_vs_previous_pct": 43.538454123496905,
+  "best_mae_by_series_count": {
+    "boost": 38,
+    "previous": 2
+  },
+  "saved_precision_report_aggregate": {
+    "hits": 2464,
+    "alerts": 3200,
+    "peaks": 3942,
+    "false_alarms": 736,
+    "missed_peaks": 1478,
+    "true_negatives": 59413,
+    "precision": 0.77,
+    "recall": 0.6250634195839675,
+    "f1": 0.6900028003360403
+  },
+  "rounded_csv_peak_metrics": {
+    "peaks": 3921,
+    "alerts": 3200,
+    "hits": 2462,
+    "false_alarms": 738,
+    "missed_peaks": 1459,
+    "true_negatives": 59432,
+    "ambiguous_actual": 151,
+    "ambiguous_forecast": 0,
+    "precision": 0.769375,
+    "recall": 0.6279010456516195,
+    "f1": 0.6914759163038899
+  },
+  "possible_peak_count_bounds": {
+    "peaks": {
+      "low": 3832,
+      "high": 3983
+    },
+    "alerts": {
+      "low": 3200,
+      "high": 3200
+    },
+    "hits": {
+      "low": 2438,
+      "high": 2475
+    },
+    "false_alarms": {
+      "low": 725,
+      "high": 762
+    },
+    "missed_peaks": {
+      "low": 1394,
+      "high": 1508
+    },
+    "true_negatives": {
+      "low": 59383,
+      "high": 59497
+    }
+  },
+  "negative_boost_forecasts": 86,
+  "negative_actuals": 0,
+  "rounding_radius": 5.00001e-07,
+  "metric_validation": "Matches source within export rounding tolerance"
+}

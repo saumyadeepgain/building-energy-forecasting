@@ -70,3 +70,8 @@ Supply 240 to 35,040 consecutive hourly average power readings with a header of 
 The browser evaluates one hour ahead across the final 20% of readings. A positive error means actual demand was greater than predicted. Inspect timestamps with large misses alongside schedules and maintenance records. The next-hour value is a baseline estimate. The built-in sample is the Python simulation rounded to the nearest watt.
 
 Run `node --test tests/meter.test.js` to check the three published baseline errors, CSV validation and forecasting lags. Serve the app locally with `python -m http.server 8000 --directory meter --bind 127.0.0.1`.
+
+
+## Separate historical benchmark (optional)
+
+The simulated result above remains unchanged. See [Historical meter benchmark](historical_benchmark/README.md) for a distinct, chronologically held-out 40-meter Building Data Genome evaluation. On 64,091 matched historical meter-hours, pooled one-hour-ahead MAE is 0.906 versus 1.604 native meter units for the previous-hour baseline (43.5% lower). This is an error comparison, not measured energy savings; two series favor persistence. The saved-output verification and full retraining instructions live in that separate folder, with no historical meter rows distributed.
