@@ -12,7 +12,7 @@ Use Meterdesk to backtest the three simple rules on your own hourly meter export
 
 ## Monitoring hourly demand across 40 historical meter series
 
-[Reproduce the benchmark](benchmark/genome.py) · [Inspect all 40 meters](benchmark/meter_summary.csv)
+[Reproduce the benchmark](benchmark/genome.py) · [Inspect all 40 meters](benchmark/meter_summary.csv) · [Open aggregate historical evidence](benchmark/historical_summary.html) · [Upstream notice](benchmark/BDG1-NOTICE.txt)
 
 How much does a single pooled model improve on the best simple rule? On **64,091 matched test hours**, gradient boosting reduced mean absolute error by **43.5%** relative to the previous hour. The last hour still won at Office Jerry and Office Jett. Review them before choosing a default for all meter series.
 
@@ -95,3 +95,5 @@ Supply 240 to 35,040 consecutive hourly average power readings with a header of 
 The browser evaluates one hour ahead across the final 20% of readings. A positive error means actual demand was greater than predicted. Inspect timestamps with large misses alongside schedules and maintenance records. The next-hour value is a baseline estimate. The built-in sample is the Python simulation rounded to the nearest watt.
 
 Run `node --test tests/meter.test.js` to check the three published baseline errors, CSV validation and forecasting lags. Serve the app locally with `python -m http.server 8000 --directory meter --bind 127.0.0.1`.
+
+The standalone historical visual contains only study-level aggregates already reported here, regenerated from the checked-in meter summary. The upstream MIT notice applies to the software/documentation by its wording; dataset-specific redistribution rights require separate review before expanding use or commercial deployment. No source readings are included.
