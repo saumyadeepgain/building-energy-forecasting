@@ -10,6 +10,31 @@ Use Meterdesk to backtest the three simple rules on your own hourly meter export
 
 ![First week of simulated holdout demand in kW with one-hour-ahead gradient boosting forecasts](docs/week.svg)
 
+## Monitoring hourly demand across 40 historical meter series
+
+[Reproduce the benchmark](benchmark/genome.py) · [Inspect all 40 meters](benchmark/meter_summary.csv) · [Open aggregate historical evidence](benchmark/historical_summary.html) · [Upstream notice](benchmark/BDG1-NOTICE.txt)
+
+How much does a single pooled model improve on the best simple rule? On **64,091 matched test hours**, gradient boosting reduced mean absolute error by **43.5%** relative to the previous hour. The last hour still won at Office Jerry and Office Jett. Review them before choosing a default for all meter series.
+
+| Forecast | Mean absolute error |
+| --- | ---: |
+| Previous hour | 1.6045 |
+| Yesterday at this hour | 3.1712 |
+| Last week at this hour | 2.4067 |
+| Gradient boosting | **0.9059** |
+
+The [Building Data Genome 1 dataset](https://github.com/buds-lab/the-building-data-genome-project) by Clayton Miller and Forrest Meggers supplies the first 40 electricity meters, December 2014 through November 2015 UTC. The calendar split reserves the final 20% of hours. All models see the same eligible rows. The previous 1, 24 and 168 hours must be observed. Each meter is normalised using its training mean. The forecaster uses those three lags, weekday and hour. The table pools absolute errors in original meter units across all eligible hours.
+
+For each meter series, the training period's 95th percentile defines peak demand. The saved full-precision evaluation reports 2,464 of 3,942 peaks flagged with 736 false alarms. The [rounded-row audit](https://github.com/saumyadeepgain/building-energy-forecasting/tree/portfolio/refinement-2026-12-30/historical_benchmark) differs slightly because the exported readings are rounded. These are pseudonymized meter series, not independently verified distinct physical sites. This is a retrospective forecast, with no measured effect on operating costs. Meter names and aggregate errors are published here. Source readings stay local.
+
+~~~sh
+python -m pip install -r requirements.txt
+python benchmark/genome.py --download
+python -m unittest discover -s benchmark -p 'test_*.py'
+~~~
+
+The first command for data acquisition streams the source CSV into a local subset. If you already have the subset, supply `--input path/to/energy40.csv`. The browser tool below uses a separate simulation and CSV imports.
+
 ## What the simulation shows
 
 Reusing yesterday’s demand at the same hour gives the **lowest mean absolute error, 0.496 kW**. Reusing the last hour gives the lowest root mean squared error, which penalizes large misses more heavily. Neither trained model beats these simple rules on this split.
@@ -70,3 +95,5 @@ Supply 240 to 35,040 consecutive hourly average power readings with a header of 
 The browser evaluates one hour ahead across the final 20% of readings. A positive error means actual demand was greater than predicted. Inspect timestamps with large misses alongside schedules and maintenance records. The next-hour value is a baseline estimate. The built-in sample is the Python simulation rounded to the nearest watt.
 
 Run `node --test tests/meter.test.js` to check the three published baseline errors, CSV validation and forecasting lags. Serve the app locally with `python -m http.server 8000 --directory meter --bind 127.0.0.1`.
+
+The standalone historical visual contains only study-level aggregates already reported here, regenerated from the checked-in meter summary. The upstream MIT notice applies to the software/documentation by its wording; dataset-specific redistribution rights require separate review before expanding use or commercial deployment. No source readings are included.
