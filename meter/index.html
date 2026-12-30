@@ -17,7 +17,7 @@
 <div class="row"><h2>Observed and forecast power</h2>
 <select id="model" aria-label="Forecast method"><option value="1">Last hour</option><option value="24" selected>Same hour yesterday</option><option value="168">Same hour last week</option></select></div>
 <div class="kpis" id="metrics" aria-live="polite"></div>
-<div id="plot" role="img" aria-label="Power in kilowatts over the selected evaluation window"></div>
+<div id="plot" role="img" tabindex="0" aria-label="Power in kilowatts over the selected evaluation window"></div>
 <div class="row"><div class="legend"><span>Observed</span><span>Forecast</span></div><label>Window <select id="window"></select></label></div>
 </article>
 <div class="panels">
@@ -31,7 +31,7 @@
 <p>The bundled sample reproduces the Python project's seed 42 simulation, rounded to the nearest watt. <a href="https://github.com/saumyadeepgain/building-energy-forecasting">See the models and tests ↗</a></p></details>
 </main>
 <footer>Calculations stay in this tab. Refresh to clear your readings.</footer>
-<dialog id="import"><div class="row"><h2>Use your meter</h2><button id="close">Close</button></div>
+<dialog id="import" aria-labelledby="import-heading"><div class="row"><h2 id="import-heading">Use your meter</h2><button id="close">Close</button></div>
 <p>Export two columns with the header <code>timestamp,kw</code>. Use consecutive hourly averages in kW with dates like 2026-01-01 00:00. Keep all times in a single fixed offset. Convert cumulative energy readings to interval demand first.</p>
 <p>Include 240 to 35,040 readings from one building. Omit identifying details. Maximum 2 MB.</p>
 <button id="example">Download sample CSV ↓</button><label>Choose CSV<input id="file" type="file" accept=".csv,text/csv"></label>
