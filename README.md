@@ -1,5 +1,9 @@
 # Building energy forecasting
 
+[**Open the separate indoor air quality study**](https://saumyadeep-gain.onrender.com/architecture/occupancy.html) · [Analysis and assumptions](https://github.com/saumyadeepgain/feature-prioritization-engine/tree/main/studies/architecture)
+
+That study uses 4,604 complete coursework hours and compares two Gaussian mixtures built from indoor CO₂ and temperature, with and without relative humidity. Assignments differed in 10.5% of 1,944 later hours. Those clusters are proxies without headcounts. The historical forecasting backtest below retains its own indoor CO₂, indoor temperature and outdoor temperature feature set.
+
 [Open Meterdesk](https://meterdesk-sgain.onrender.com/) · [Web calculations](meter/meter.js) · [Project portfolio](https://saumyadeep-gain.onrender.com/)
 
 Use Meterdesk to backtest the three simple rules on your own hourly meter export. Start with **Import meter CSV** to download the sample or choose your own file. The browser runs the calculation locally. Select a method, compare the errors and export a CSV sorted by the largest absolute misses. The Python workflow below also evaluates two trained models.
